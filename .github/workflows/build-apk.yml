@@ -17,11 +17,14 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Setup Java 17
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Prepare Web & Logo Assets
         run: |
@@ -36,7 +39,7 @@ jobs:
       - name: Build Capacitor Android App
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/splash-screen @capacitor/assets
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/splash-screen@6 @capacitor/assets
           npx cap init "iQue" "com.imran.ique" --web-dir=www
           npx cap add android
           if [ -f "assets/icon-only.png" ]; then
