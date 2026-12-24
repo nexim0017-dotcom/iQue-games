@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>iQue</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #000000;
+      --card: #0d1117;
+      --input-bg: #010409;
+      --border: #2a313c;
+      --cyan: #00f5d4;
+      --white: #ffffff;
+      --danger: #ff3b5c;
+      --success: #00e676;
+      --muted: #8b949e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 410px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Stylish Brand Header */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding: 0 2px;
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      color: var(--white);
+      line-height: 1;
+    }
+
+    .logo span {
+      color: var(--cyan);
+    }
+
+    .logo-center {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .logo-center .logo {
+      font-size: 42px;
+    }
+
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-pill {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .badge-cyan {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(0, 245, 212, 0.08);
+    }
+
+    .icon-btn {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      color: var(--white);
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .icon-btn:active {
+      border-color: var(--cyan);
+      transform: scale(0.95);
+    }
+
+    /* Balanced Cards & Inputs */
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 20px;
+    }
+
+    .label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .input, .select {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      color: var(--white);
+      padding: 13px 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      outline: none;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--cyan);
+    }
+
+    /* Smart Sized Buttons */
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.4px;
+      transition: 0.15s;
+    }
+
+    .btn-cyan {
+      background: var(--cyan);
+      color: #000000;
+    }
+    .btn-cyan:active { transform: scale(0.98); }
+
+    .btn-white {
+      background: var(--white);
+      color: #000000;
+    }
+    .btn-white:active { transform: scale(0.98); }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--white);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-outline:active { border-color: var(--white); }
+
+    .btn-success {
+      background: var(--success);
+      color: #000000;
+    }
+
+    .btn:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+    }
+
+    .divider {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      margin: 16px 0;
+      position: relative;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 39%;
+      height: 1.5px;
+      background: var(--border);
+    }
+    .divider::before { left: 0; }
+    .divider::after { right: 0; }
+
+    /* Room & Players */
+    .room-badge {
+      background: var(--input-bg);
+      border: 1.5px dashed var(--cyan);
+      padding: 12px;
+      border-radius: 14px;
+      text-align: center;
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+    .room-code {
+      font-family: 'Syne', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      color: var(--cyan);
+    }
+
+    .player-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+
+    .player-item {
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      padding: 11px 14px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .player-item.selected {
+      border-color: var(--cyan);
+      background: rgba(0, 245, 212, 0.12);
+    }
+
+    .pts-badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--cyan);
+    }
+
+    /* Secret Role Box */
+    .secret-box {
+      background: var(--input-bg);
+      border: 1.5px solid var(--white);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .secret-val {
+      font-family: 'Syne', sans-serif;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 4px;
+      line-height: 1.1;
+    }
+    .bomb-text { color: var(--danger); }
+    .num-text { color: var(--cyan); }
+
+    /* Reveal & Leaderboard */
+    .reveal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 14px;
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    .rank-1 { border-color: var(--cyan); background: rgba(0, 245, 212, 0.1); }
+    .rank-2 { border-color: var(--white); }
+
+    /* Modal & Toast */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--white);
+      color: #000000;
+      padding: 10px 20px;
+      border-radius: 24px;
+      font-size: 13px;
+      font-weight: 800;
+      z-index: 100;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- 1. INITIAL SETUP SCREEN -->
+  <div id="screen-setup" class="card">
+    <div class="logo-center">
+      <div class="logo">i<span>Que</span></div>
+    </div>
+
+    <label class="label" data-i18n="nameLabel">Name</label>
+    <input type="text" id="setup-name" class="input" maxlength="14" placeholder="Enter your name" />
+    
+    <label class="label" data-i18n="langLabel">Language</label>
+    <select id="setup-lang" class="select">
+      <option value="en">English</option>
+      <option value="bn">বাংলা (Bangla)</option>
+      <option value="ur">اردو (Urdu)</option>
+      <option value="hi">हिन्दी (Hindi)</option>
+    </select>
+
+    <button type="button" class="btn btn-cyan" onclick="saveInitialSetup()" data-i18n="continueBtn">CONTINUE</button>
+  </div>
+
+  <!-- 2. MAIN LOBBY SCREEN -->
+  <div id="screen-lobby" class="hidden">
+    <div class="top-bar">
+      <div class="logo">i<span>Que</span></div>
+      <button type="button" class="icon-btn" onclick="openSettings()">⚙️</button>
+    </div>
+
+    <div class="card">
+      <button type="button" class="btn btn-cyan" onclick="createRoom()" data-i18n="createRoom">CREATE ROOM</button>
+      <div class="divider" data-i18n="orText">OR</div>
+      <input type="text" id="join-code-input" class="input" maxlength="6" placeholder="ROOM ID" style="text-align:center; text-transform:uppercase; letter-spacing:4px; font-weight:800; font-size:17px;" />
+      <button type="button" class="btn btn-white" onclick="joinRoom()" data-i18n="joinRoom">JOIN ROOM</button>
+    </div>
+  </div>
+
+  <!-- 3. WAITING ROOM SCREEN -->
+  <div id="screen-waiting" class="hidden">
+    <div class="top-bar">
+      <div class="logo">i<span>Que</span></div>
+      <button type="button" class="btn-outline" onclick="leaveRoom()" data-i18n="leaveBtn">LEAVE</button>
+    </div>
+
+    <div class="card">
+      <div class="room-badge" onclick="copyRoomCode()">
+        <div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:2px;" data-i18n="roomIdLabel">ROOM ID (TAP TO COPY)</div>
+        <div class="room-code" id="display-room-code">------</div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:13px; font-weight:700; color:var(--white);">
+        <span data-i18n="playersLabel">PLAYERS</span>
+        <span id="player-count" style="color:var(--cyan);">0/7</span>
+      </div>
+
+      <div id="waiting-player-list" class="player-list"></div>
+
+      <button type="button" id="btn-start-game" class="btn btn-success hidden" onclick="startGame()" data-i18n="startGame">START GAME</button>
+      <div id="waiting-host-msg" style="text-align:center; font-size:14px; font-weight:700; color:var(--muted); padding:6px 0;" data-i18n="waitingHost">Waiting for host...</div>
+    </div>
+  </div>
+
+  <!-- 4. ACTIVE GAME SCREEN -->
+  <div id="screen-game" class="hidden">
+    <div class="top-bar">
+      <div class="logo">i<span>Que</span></div>
+      <div class="header-badges">
+        <div class="badge-pill badge-cyan" id="my-points-badge">15 pts</div>
+        <div class="badge-pill" id="round-indicator">R1</div>
+      </div>
+    </div>
+
+    <!-- Voting Phase -->
+    <div id="phase-vote" class="card">
+      <div class="secret-box">
+        <div style="font-size:11px; font-weight:700; color:var(--muted); letter-spacing:1px;" data-i18n="yourCard">YOUR SECRET</div>
+        <div class="secret-val" id="my-secret-val">--</div>
+      </div>
+
+      <div id="voting-area">
+        <div class="label" data-i18n="votePrompt">SELECT SUSPECT TO VOTE</div>
+        <div id="vote-player-list" class="player-list"></div>
+        <button type="button" id="btn-submit-vote" class="btn btn-cyan" disabled onclick="submitVote()" data-i18n="confirmVote">CONFIRM VOTE</button>
+      </div>
+
+      <div id="voted-wait-msg" class="hidden" style="text-align:center; padding:16px 0; color:var(--cyan); font-size:15px; font-weight:700;" data-i18n="waitingVotes">
+        Vote locked. Waiting for others...
+      </div>
+    </div>
+
+    <!-- Round Result Reveal Phase -->
+    <div id="phase-reveal" class="card hidden">
+      <div style="text-align:center; font-weight:800; font-size:17px; margin-bottom:14px; color:var(--cyan); letter-spacing:0.5px;" data-i18n="roundResult">ROUND RESULT</div>
+      <div id="reveal-list" style="margin-bottom:18px;"></div>
+      <button type="button" id="btn-next-round" class="btn btn-cyan hidden" onclick="nextRound()" data-i18n="nextRound">NEXT ROUND</button>
+      <div id="waiting-next-msg" class="hidden" style="text-align:center; font-size:14px; font-weight:700; color:var(--muted);" data-i18n="waitingHost">Waiting for host...</div>
+    </div>
+  </div>
+
+  <!-- 5. FINAL WINNER / RANKING SCREEN -->
+  <div id="screen-gameover" class="hidden">
+    <div class="top-bar">
+      <div class="logo">i<span>Que</span></div>
+    </div>
+    <div class="card">
+      <div style="text-align:center; font-size:20px; font-weight:800; margin-bottom:16px; color:var(--cyan);" data-i18n="finalStandings">FINAL STANDINGS</div>
+      <div id="final-ranking-list" style="margin-bottom:18px;"></div>
+      <button type="button" class="btn btn-white" onclick="leaveRoom()" data-i18n="backLobby">MAIN LOBBY</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL (MAIN LOBBY ONLY) -->
+<div id="settings-modal" class="modal-overlay hidden">
+  <div class="card" style="width:100%; max-width:360px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+      <span style="font-weight:800; font-size:18px; color:var(--white);" data-i18n="settingsTitle">Settings</span>
+      <button type="button" onclick="closeSettings()" style="background:none; border:none; color:var(--white); font-size:20px; cursor:pointer;">✕</button>
+    </div>
+
+    <label class="label" data-i18n="nameLabel">Name</label>
+    <input type="text" id="settings-name" class="input" maxlength="14" />
+
+    <label class="label" data-i18n="langLabel">Language</label>
+    <select id="settings-lang" class="select">
+      <option value="en">English</option>
+      <option value="bn">বাংলা (Bangla)</option>
+      <option value="ur">اردو (Urdu)</option>
+      <option value="hi">हिन्दी (Hindi)</option>
+    </select>
+
+    <button type="button" class="btn btn-cyan" onclick="saveSettings()" data-i18n="saveBtn">SAVE</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<!-- FIREBASE COMPAT SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
+
+<script>
+  // ==========================================
+  // আপনার FIREBASE CONFIG নিচে পেস্ট করুন:
+  // ==========================================
+  // Import the functions you need from the SDKs you need
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyAD-qnqz5NcvFHN_0pTkPuTdABcUJocfFU",
+  authDomain: "ique-7ed5c.firebaseapp.com",
+  databaseURL: "https://ique-7ed5c-default-rtdb.firebaseio.com",
+  projectId: "ique-7ed5c",
+  storageBucket: "ique-7ed5c.firebasestorage.app",
+  messagingSenderId: "637398424289",
+  appId: "1:637398424289:web:9a91e957c40409c902f5a0"
+};
+
+// Initialize Firebase
+
+  let db = null;
+  let isFirebaseConfigured = false;
+
+  try {
+    if (firebaseConfig.apiKey !== "YOUR_API_KEY" && typeof firebase !== "undefined") {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      isFirebaseConfigured = true;
+    }
+  } catch (e) {
+    console.log("Running in offline demo mode");
+  }
+
+  // ==========================================
+  // TRANSLATIONS (4 LANGUAGES)
+  // ==========================================
+  const i18n = {
+    en: {
+      nameLabel: "Name", langLabel: "Language", continueBtn: "CONTINUE",
+      createRoom: "CREATE ROOM", orText: "OR", joinRoom: "JOIN ROOM",
+      leaveBtn: "LEAVE", roomIdLabel: "ROOM ID (TAP TO COPY)", playersLabel: "PLAYERS",
+      startGame: "START GAME", waitingHost: "Waiting for host...",
+      yourCard: "YOUR SECRET", votePrompt: "SELECT SUSPECT TO VOTE",
+      confirmVote: "CONFIRM VOTE", waitingVotes: "Vote locked. Waiting for others...",
+      roundResult: "ROUND RESULT", nextRound: "NEXT ROUND",
+      finalStandings: "FINAL STANDINGS", backLobby: "MAIN LOBBY",
+      settingsTitle: "Settings", saveBtn: "SAVE", eliminated: "ELIMINATED",
+      votedFor: "Voted:", bombLabel: "💣 BOMB", pts: "pts"
+    },
+    bn: {
+      nameLabel: "নাম", langLabel: "ভাষা", continueBtn: "চালিয়ে যান",
+      createRoom: "রুম তৈরি করুন", orText: "অথবা", joinRoom: "রুমে যোগ দিন",
+      leaveBtn: "বের হন", roomIdLabel: "রুম কোড (কপি করতে ট্যাপ করুন)", playersLabel: "প্লেয়ার",
+      startGame: "খেলা শুরু করুন", waitingHost: "হোস্টের অপেক্ষায়...",
+      yourCard: "আপনার গোপন কার্ড", votePrompt: "সন্দেহভাজনকে ভোট দিন",
+      confirmVote: "ভোট নিশ্চিত করুন", waitingVotes: "ভোট সম্পন্ন। অন্যদের অপেক্ষায়...",
+      roundResult: "রাউন্ডের ফলাফল", nextRound: "পরবর্তী রাউন্ড",
+      finalStandings: "চূড়ান্ত ফলাফল", backLobby: "মেইন লবি",
+      settingsTitle: "সেটিংস", saveBtn: "সেভ করুন", eliminated: "বাদ পড়েছেন",
+      votedFor: "ভোট দিয়েছেন:", bombLabel: "💣 বোম", pts: "পয়েন্ট"
+    },
+    ur: {
+      nameLabel: "نام", langLabel: "زبان", continueBtn: "جاری رکھیں",
+      createRoom: "روم بنائیں", orText: "یا", joinRoom: "روم جوائن کریں",
+      leaveBtn: "باہر نکلیں", roomIdLabel: "روم آئی ڈی (کاپی کریں)", playersLabel: "کھلاڑی",
+      startGame: "گیم شروع کریں", waitingHost: "میزبان کا انتظار ہے...",
+      yourCard: "آپ کا خفیہ کارڈ", votePrompt: "مشکوک کھلاڑی کو ووٹ دیں",
+      confirmVote: "ووٹ کی تصدیق کریں", waitingVotes: "ووٹ ہو گیا۔ دوسروں کا انتظار...",
+      roundResult: "راؤنڈ کا نتیجہ", nextRound: "اگلا راؤنڈ",
+      finalStandings: "حتمی نتائج", backLobby: "مین لابی",
+      settingsTitle: "سیٹنگز", saveBtn: "محفوظ کریں", eliminated: "باہر",
+      votedFor: "ووٹ دیا:", bombLabel: "💣 بم", pts: "پوائنٹس"
+    },
+    hi: {
+      nameLabel: "नाम", langLabel: "भाषा", continueBtn: "आगे बढ़ें",
+      createRoom: "रूम बनाएं", orText: "या", joinRoom: "रूम जुड़ें",
+      leaveBtn: "बाहर निकलें", roomIdLabel: "रूम आईडी (कॉपी करें)", playersLabel: "खिलाड़ी",
+      startGame: "गेम शुरू करें", waitingHost: "होस्ट की प्रतीक्षा...",
+      yourCard: "आपका गुप्त कार्ड", votePrompt: "संदिग्ध को वोट दें",
+      confirmVote: "वोट की पुष्टि करें", waitingVotes: "वोट हो गया। दूसरों की प्रतीक्षा...",
+      roundResult: "राउंड का परिणाम", nextRound: "अगला राउंड",
+      finalStandings: "अंतिम परिणाम", backLobby: "मुख्य लॉबी",
+      settingsTitle: "सेटिंग्स", saveBtn: "सेव करें", eliminated: "बाहर",
+      votedFor: "वोट दिया:", bombLabel: "💣 बम", pts: "अंक"
+    }
+  };
+
+  // ==========================================
+  // STATE MANAGEMENT
+  // ==========================================
+  let myId = localStorage.getItem('ique_uid') || 'p_' + Math.random().toString(36).substr(2, 9);
+  localStorage.setItem('ique_uid', myId);
+
+  let myName = localStorage.getItem('ique_name') || '';
+  let myLang = localStorage.getItem('ique_lang') || 'en';
+  let currentRoom = null;
+  let roomRef = null;
+  let selectedSuspectId = null;
+  let roomDataCache = null;
+
+  function applyLanguage() {
+    const dict = i18n[myLang] || i18n.en;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (dict[key]) el.textContent = dict[key];
+    });
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    setTimeout(() => t.classList.add('hidden'), 2600);
+  }
+
+  function showScreen(id) {
+    ['screen-setup', 'screen-lobby', 'screen-waiting', 'screen-game', 'screen-gameover'].forEach(s => {
+      document.getElementById(s).classList.add('hidden');
+    });
+    document.getElementById(id).classList.remove('hidden');
+  }
+
+  applyLanguage();
+  if (myName) {
+    showScreen('screen-lobby');
+  } else {
+    showScreen('screen-setup');
+  }
+
+  // ==========================================
+  // UI ACTIONS
+  // ==========================================
+  function saveInitialSetup() {
+    const nameVal = document.getElementById('setup-name').value.trim();
+    if (!nameVal) {
+      showToast("Please enter your name");
+      return;
+    }
+    myName = nameVal;
+    myLang = document.getElementById('setup-lang').value;
+    localStorage.setItem('ique_name', myName);
+    localStorage.setItem('ique_lang', myLang);
+    applyLanguage();
+    showScreen('screen-lobby');
+  }
+
+  function openSettings() {
+    document.getElementById('settings-name').value = myName;
+    document.getElementById('settings-lang').value = myLang;
+    document.getElementById('settings-modal').classList.remove('hidden');
+  }
+
+  function closeSettings() {
+    document.getElementById('settings-modal').classList.add('hidden');
+  }
+
+  function saveSettings() {
+    const nameVal = document.getElementById('settings-name').value.trim();
+    if (!nameVal) {
+      showToast("Name cannot be empty");
+      return;
+    }
+    myName = nameVal;
+    myLang = document.getElementById('settings-lang').value;
+    localStorage.setItem('ique_name', myName);
+    localStorage.setItem('ique_lang', myLang);
+    applyLanguage();
+    closeSettings();
+    showToast("Saved!");
+  }
+
+  function copyRoomCode() {
+    if (!currentRoom) return;
+    if (navigator.clipboard) navigator.clipboard.writeText(currentRoom);
+    showToast("Room ID: " + currentRoom);
+  }
+
+  // ==========================================
+  // MULTIPLAYER & DEMO ROOM LOGIC
+  // ==========================================
+  function generateCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+    return code;
+  }
+
+  async function createRoom() {
+    const code = generateCode();
+    if (!isFirebaseConfigured) {
+      currentRoom = code;
+      roomDataCache = {
+        host: myId,
+        status: 'waiting',
+        round: 0,
+        players: {
+          [myId]: { name: myName, points: 15, alive: true, hadBomb: false, joinedAt: Date.now() },
+          'bot_1': { name: 'Rafi (Bot)', points: 15, alive: true, hadBomb: false, joinedAt: Date.now() + 1 },
+          'bot_2': { name: 'Sadia (Bot)', points: 15, alive: true, hadBomb: false, joinedAt: Date.now() + 2 },
+          'bot_3': { name: 'Tanvir (Bot)', points: 15, alive: true, hadBomb: false, joinedAt: Date.now() + 3 }
+        }
+      };
+      showToast("Demo Mode Active (4 Players)");
+      renderRoomState(roomDataCache);
+      return;
+    }
+
+    const initialData = {
+      host: myId,
+      status: 'waiting',
+      round: 0,
+      players: {
+        [myId]: { name: myName, points: 15, alive: true, hadBomb: false, joinedAt: Date.now() }
+      }
+    };
+    await db.ref('rooms/' + code).set(initialData);
+    listenToRoom(code);
+  }
+
+  async function joinRoom() {
+    if (!isFirebaseConfigured) {
+      showToast("Add Firebase Config for Online Join");
+      return;
+    }
+    const code = document.getElementById('join-code-input').value.trim().toUpperCase();
+    if (code.length < 4) {
+      showToast("Invalid Room ID");
+      return;
+    }
+
+    const snap = await db.ref('rooms/' + code).once('value');
+    if (!snap.exists()) {
+      showToast("Room not found");
+      return;
+    }
+
+    const data = snap.val();
+    const players = data.players || {};
+    if (data.status !== 'waiting' && !players[myId]) {
+      showToast("Game already started");
+      return;
+    }
+    if (Object.keys(players).length >= 7 && !players[myId]) {
+      showToast("Room is full (Max 7)");
+      return;
+    }
+
+    if (!players[myId]) {
+      await db.ref(`rooms/${code}/players/${myId}`).update({
+        name: myName, points: 15, alive: true, hadBomb: false, joinedAt: Date.now()
+      });
+    }
+    listenToRoom(code);
+  }
+
+  async function leaveRoom() {
+    if (roomRef) roomRef.off();
+    if (isFirebaseConfigured && currentRoom && roomDataCache) {
+      const players = roomDataCache.players || {};
+      if (roomDataCache.status === 'waiting') {
+        await db.ref(`rooms/${currentRoom}/players/${myId}`).remove();
+        const remaining = Object.keys(players).filter(id => id !== myId);
+        if (remaining.length === 0) {
+          await db.ref(`rooms/${currentRoom}`).remove();
+        } else if (roomDataCache.host === myId) {
+          await db.ref(`rooms/${currentRoom}`).update({ host: remaining[0] });
+        }
+      }
+    }
+    currentRoom = null;
+    roomDataCache = null;
+    showScreen('screen-lobby');
+  }
+
+  function listenToRoom(code) {
+    currentRoom = code;
+    roomRef = db.ref('rooms/' + code);
+    roomRef.on('value', (snapshot) => {
+      if (!snapshot.exists()) {
+        currentRoom = null;
+        showScreen('screen-lobby');
+        return;
+      }
+      roomDataCache = snapshot.val();
+      renderRoomState(roomDataCache);
+    });
+  }
+
+  // ==========================================
+  // GAME ENGINE & RENDERING
+  // ==========================================
+  function renderRoomState(data) {
+    const dict = i18n[myLang] || i18n.en;
+    const players = data.players || {};
+    const playerIds = Object.keys(players).sort((a, b) => players[a].joinedAt - players[b].joinedAt);
+    const isHost = data.host === myId;
+    const me = players[myId];
+
+    // Update My Points Badge in Header whenever in game
+    if (me) {
+      document.getElementById('my-points-badge').textContent = `${me.points} ${dict.pts}`;
+    }
+
+    if (data.status === 'waiting') {
+      showScreen('screen-waiting');
+      document.getElementById('display-room-code').textContent = currentRoom;
+      document.getElementById('player-count').textContent = `${playerIds.length}/7`;
+
+      const listEl = document.getElementById('waiting-player-list');
+      listEl.innerHTML = '';
+      playerIds.forEach(pid => {
+        const p = players[pid];
+        const div = document.createElement('div');
+        div.className = 'player-item';
+        div.innerHTML = `<span>${p.name} ${pid === data.host ? '👑' : ''}</span><span class="pts-badge">15 ${dict.pts}</span>`;
+        listEl.appendChild(div);
+      });
+
+      const startBtn = document.getElementById('btn-start-game');
+      const waitMsg = document.getElementById('waiting-host-msg');
+      if (isHost) {
+        startBtn.classList.remove('hidden');
+        waitMsg.classList.add('hidden');
+        startBtn.disabled = playerIds.length < 3;
+      } else {
+        startBtn.classList.add('hidden');
+        waitMsg.classList.remove('hidden');
+      }
+    }
+
+    else if (data.status === 'voting') {
+      showScreen('screen-game');
+      document.getElementById('phase-vote').classList.remove('hidden');
+      document.getElementById('phase-reveal').classList.add('hidden');
+      document.getElementById('round-indicator').textContent = `R${data.round}`;
+
+      const secretEl = document.getElementById('my-secret-val');
+      if (!me || !me.alive) {
+        secretEl.textContent = dict.eliminated;
+        secretEl.className = 'secret-val bomb-text';
+        document.getElementById('voting-area').classList.add('hidden');
+        document.getElementById('voted-wait-msg').classList.add('hidden');
+        return;
+      }
+
+      if (me.role === 'BOMB') {
+        secretEl.textContent = dict.bombLabel;
+        secretEl.className = 'secret-val bomb-text';
+      } else {
+        secretEl.textContent = me.number;
+        secretEl.className = 'secret-val num-text';
+      }
+
+      const votes = data.votes || {};
+      const aliveIds = playerIds.filter(id => players[id].alive);
+
+      if (isHost && Object.keys(votes).length >= aliveIds.length) {
+        calculateRoundResult(data);
+        return;
+      }
+
+      if (votes[myId]) {
+        document.getElementById('voting-area').classList.add('hidden');
+        document.getElementById('voted-wait-msg').classList.remove('hidden');
+      } else {
+        document.getElementById('voting-area').classList.remove('hidden');
+        document.getElementById('voted-wait-msg').classList.add('hidden');
+
+        const voteList = document.getElementById('vote-player-list');
+        voteList.innerHTML = '';
+        aliveIds.forEach(pid => {
+          if (pid === myId) return;
+          const p = players[pid];
+          const div = document.createElement('div');
+          div.className = 'player-item' + (selectedSuspectId === pid ? ' selected' : '');
+          div.style.cursor = 'pointer';
+          div.innerHTML = `<span>${p.name}</span><span class="pts-badge">${p.points} ${dict.pts}</span>`;
+          div.onclick = () => {
+            selectedSuspectId = pid;
+            document.getElementById('btn-submit-vote').disabled = false;
+            renderRoomState(data);
+          };
+          voteList.appendChild(div);
+        });
+      }
+    }
+
+    else if (data.status === 'reveal') {
+      showScreen('screen-game');
+      document.getElementById('phase-vote').classList.add('hidden');
+      document.getElementById('phase-reveal').classList.remove('hidden');
+      document.getElementById('round-indicator').textContent = `R${data.round}`;
+
+      const revealList = document.getElementById('reveal-list');
+      revealList.innerHTML = '';
+      const votes = data.votes || {};
+
+      playerIds.forEach(pid => {
+        const p = players[pid];
+        if (!p.alive && !p.eliminatedThisRound) return;
+        const roleTxt = p.role === 'BOMB' ? `<span style="color:var(--danger);font-weight:800;">${dict.bombLabel}</span>` : `<span style="color:var(--cyan);font-weight:800;">#${p.number}</span>`;
+        const votedTargetName = votes[pid] && players[votes[pid]] ? players[votes[pid]].name : '-';
+        const delta = p.lastDelta || 0;
+        const deltaStr = delta > 0 ? `<span style="color:var(--success);">+${delta}</span>` : (delta < 0 ? `<span style="color:var(--danger);">${delta}</span>` : `0`);
+
+        const row = document.createElement('div');
+        row.className = 'reveal-row';
+        row.innerHTML = `
+          <div>
+            <div style="font-weight:700;">${p.name} (${roleTxt})</div>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">${dict.votedFor} ${votedTargetName}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:800; color:var(--white);">${p.points} ${dict.pts}</div>
+            <div style="font-size:13px; font-weight:800; margin-top:2px;">${deltaStr}</div>
+          </div>
+        `;
+        revealList.appendChild(row);
+      });
+
+      const nextBtn = document.getElementById('btn-next-round');
+      const waitNext = document.getElementById('waiting-next-msg');
+      if (isHost) {
+        nextBtn.classList.remove('hidden');
+        waitNext.classList.add('hidden');
+      } else {
+        nextBtn.classList.add('hidden');
+        waitNext.classList.remove('hidden');
+      }
+    }
+
+    else if (data.status === 'gameover') {
+      showScreen('screen-gameover');
+      const rankList = document.getElementById('final-ranking-list');
+      rankList.innerHTML = '';
+
+      const sorted = playerIds.sort((a, b) => {
+        if (players[b].points !== players[a].points) return players[b].points - players[a].points;
+        return (players[b].eliminatedRound || 999) - (players[a].eliminatedRound || 999);
+      });
+
+      sorted.forEach((pid, idx) => {
+        const p = players[pid];
+        const rank = idx + 1;
+        const medal = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : `#${rank}`));
+        const div = document.createElement('div');
+        div.className = 'reveal-row' + (rank === 1 ? ' rank-1' : (rank === 2 ? ' rank-2' : ''));
+        div.innerHTML = `
+          <div style="font-weight:800; font-size:16px;">${medal} ${p.name}</div>
+          <div style="font-weight:800; font-size:16px; color:var(--cyan);">${p.points} ${dict.pts}</div>
+        `;
+        rankList.appendChild(div);
+      });
+    }
+  }
+
+  // ==========================================
+  // ROUND SETUP & SCORING RULES
+  // ==========================================
+  async function startGame() {
+    await setupNewRound(roomDataCache, 1);
+  }
+
+  async function nextRound() {
+    await setupNewRound(roomDataCache, roomDataCache.round + 1);
+  }
+
+  async function setupNewRound(data, roundNum) {
+    const players = JSON.parse(JSON.stringify(data.players));
+    const aliveIds = Object.keys(players).filter(id => players[id].alive);
+
+    let eligibleForBomb = aliveIds.filter(id => !players[id].hadBomb);
+    if (eligibleForBomb.length === 0) {
+      aliveIds.forEach(id => players[id].hadBomb = false);
+      eligibleForBomb = [...aliveIds];
+    }
+
+    const bombIndex = Math.floor(Math.random() * eligibleForBomb.length);
+    const bombHolderId = eligibleForBomb[bombIndex];
+    players[bombHolderId].hadBomb = true;
+
+    aliveIds.forEach(pid => {
+      players[pid].eliminatedThisRound = false;
+      players[pid].lastDelta = 0;
+      if (pid === bombHolderId) {
+        players[pid].role = 'BOMB';
+        players[pid].number = 0;
+      } else {
+        players[pid].role = 'NUMBER';
+        players[pid].number = Math.floor(Math.random() * 11) + 1;
+      }
+    });
+
+    selectedSuspectId = null;
+    document.getElementById('btn-submit-vote').disabled = true;
+
+    if (!isFirebaseConfigured) {
+      roomDataCache.players = players;
+      roomDataCache.status = 'voting';
+      roomDataCache.round = roundNum;
+      roomDataCache.votes = {};
+      renderRoomState(roomDataCache);
+      return;
+    }
+
+    await db.ref('rooms/' + currentRoom).update({
+      players: players,
+      status: 'voting',
+      round: roundNum,
+      votes: null
+    });
+  }
+
+  async function submitVote() {
+    if (!selectedSuspectId) return;
+    document.getElementById('btn-submit-vote').disabled = true;
+
+    if (!isFirebaseConfigured) {
+      const aliveIds = Object.keys(roomDataCache.players).filter(id => roomDataCache.players[id].alive);
+      roomDataCache.votes[myId] = selectedSuspectId;
+      aliveIds.forEach(pid => {
+        if (pid !== myId) {
+          const others = aliveIds.filter(id => id !== pid);
+          roomDataCache.votes[pid] = others[Math.floor(Math.random() * others.length)];
+        }
+      });
+      await calculateRoundResult(roomDataCache);
+      return;
+    }
+
+    await db.ref(`rooms/${currentRoom}/votes`).update({
+      [myId]: selectedSuspectId
+    });
+  }
+
+  async function calculateRoundResult(data) {
+    const players = JSON.parse(JSON.stringify(data.players));
+    const votes = data.votes || {};
+    const aliveIds = Object.keys(players).filter(id => players[id].alive);
+    const bombHolderId = aliveIds.find(id => players[id].role === 'BOMB');
+
+    let bombDelta = 0;
+
+    aliveIds.forEach(pid => {
+      if (pid === bombHolderId) return;
+      const p = players[pid];
+      const votedFor = votes[pid];
+      const num = p.number;
+
+      if (votedFor === bombHolderId) {
+        p.points += num;
+        p.lastDelta = num;
+        bombDelta -= num;
+      } else {
+        p.points -= num;
+        p.lastDelta = -num;
+        bombDelta += num;
+      }
+    });
+
+    players[bombHolderId].points += bombDelta;
+    players[bombHolderId].lastDelta = bombDelta;
+
+    let remainingAlive = 0;
+    aliveIds.forEach(pid => {
+      if (players[pid].points <= 0) {
+        players[pid].points = 0;
+        players[pid].alive = false;
+        players[pid].eliminatedThisRound = true;
+        players[pid].eliminatedRound = data.round;
+      } else {
+        remainingAlive++;
+      }
+    });
+
+    const nextStatus = remainingAlive <= 2 ? 'gameover' : 'reveal';
+
+    if (!isFirebaseConfigured) {
+      roomDataCache.players = players;
+      roomDataCache.status = nextStatus;
+      renderRoomState(roomDataCache);
+      return;
+    }
+
+    await db.ref('rooms/' + currentRoom).update({
+      players: players,
+      status: nextStatus
+    });
+  }
+</script>
+</body>
+</html>
