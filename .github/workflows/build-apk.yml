@@ -23,24 +23,58 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare Web & Logo Assets
+      - name: Initialize Capacitor Android Project
         run: |
-          mkdir -p www assets
+          mkdir -p www
           cp index.html www/index.html
-          if [ -f "logo.png" ]; then
-            cp logo.png assets/icon-only.png
-            cp logo.png assets/icon-foreground.png
-            cp logo.png assets/splash.png
-          fi
-
-      - name: Build Capacitor Android App
-        run: |
           npm init -y
-          npm install @capacitor/core@6.1.2 @capacitor/cli@6.1.2 @capacitor/android@6.1.2 @capacitor/splash-screen@6.0.2 @capacitor/assets@3.0.5
+          npm install @capacitor/core@6.1.2 @capacitor/cli@6.1.2 @capacitor/android@6.1.2
           npx cap init "iQue" "com.imran.ique" --web-dir=www
           npx cap add android
-          if [ -f "assets/icon-only.png" ]; then
-            npx capacitor-assets generate --android --iconBackgroundColor '#000000' --iconBackgroundColorDark '#000000' --splashBackgroundColor '#000000' --splashBackgroundColorDark '#000000'
+
+      - name: Apply Custom Logo & Black Splash Screen
+        run: |
+          if [ -f "logo.png" ]; then
+            pip install pillow
+            python3 - << 'EOF'
+          import os
+          from PIL import Image
+
+          img = Image.open("logo.png").convert("RGBA")
+          res_dir = "android/app/src/main/res"
+
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192
+          }
+
+          for folder, size in sizes.items():
+              target_dir = os.path.join(res_dir, folder)
+              os.makedirs(target_dir, exist_ok=True)
+              resized = img.resize((size, size), Image.Resampling.LANCZOS)
+              resized.save(os.path.join(target_dir, "ic_launcher.png"))
+              resized.save(os.path.join(target_dir, "ic_launcher_round.png"))
+              resized.save(os.path.join(target_dir, "ic_launcher_foreground.png"))
+
+          # Remove adaptive icon xmls so custom icons show cleanly on all Android versions
+          anydpi_dir = os.path.join(res_dir, "mipmap-anydpi-v26")
+          if os.path.exists(anydpi_dir):
+              for f in os.listdir(anydpi_dir):
+                  os.remove(os.path.join(anydpi_dir, f))
+
+          # Create pure black splash screen with centered logo
+          splash_bg = Image.new("RGBA", (1080, 1920), (0, 0, 0, 255))
+          logo_splash = img.resize((420, 420), Image.Resampling.LANCZOS)
+          splash_bg.paste(logo_splash, ((1080 - 420) // 2, (1920 - 420) // 2), logo_splash)
+
+          for d_folder in ["drawable", "drawable-port-mdpi", "drawable-port-hdpi", "drawable-port-xhdpi", "drawable-port-xxhdpi", "drawable-port-xxxhdpi"]:
+              d_path = os.path.join(res_dir, d_folder)
+              if os.path.exists(d_path):
+                  splash_bg.save(os.path.join(d_path, "splash.png"))
+          EOF
           fi
 
       - name: Build Debug APK
